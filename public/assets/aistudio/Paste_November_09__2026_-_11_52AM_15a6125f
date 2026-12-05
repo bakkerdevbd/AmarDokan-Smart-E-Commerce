@@ -1,0 +1,1118 @@
+Final Production-Ready E-commerce Architecture & Development Blueprint
+
+Architecture preferences finalized
+ Single Vendor
+
+আপনার নির্বাচিত সিদ্ধান্ত অনুযায়ী Application-এর Architecture এখন নির্ধারণ করছি।
+E-commerce Platform
+Next.js + NestJS + PostgreSQL
+Single-vendor · Dynamic Theme Engine · Bangla + English · Multi-Payment
+
+Business Model
+
+Single Vendor
+
+Theme Engine
+
+Dynamic Builder
+
+Languages
+
+বাংলা + English
+
+Payments
+
+Aggregator + Direct API
+
+
+
+Core Technologies
+- Frontend: Next.js + TypeScript + Tailwind CSS
+- Backend: NestJS + TypeScript
+- Database: PostgreSQL
+- ORM: Prisma
+- Cache / Jobs: Redis + BullMQ
+- UI: shadcn/ui + Radix UI
+- API: REST + OpenAPI
+- Deployment: Docker + Nginx + GitHub Actions
+
+1. Final architectural decisions
+বিষয়	Final decision
+Business	Single Vendor
+Seller management	Not included
+Frontend architecture	Next.js App Router
+Backend architecture	NestJS Modular Monolith
+Database	PostgreSQL
+ORM	Prisma
+API communication	REST API
+Authentication	Secure session / JWT strategy
+Authorization	RBAC + Permission
+Payment	Pluggable Gateway Architecture
+Language	Bengali + English
+Currency	BDT
+Timezone	Asia/Dhaka
+Theme	Database-driven
+Homepage	Dynamic Section Builder
+Layout	Responsive Grid + List
+Deployment	Dockerized Production
+
+একটি গুরুত্বপূর্ণ সিদ্ধান্ত: শুরুতে Microservices ব্যবহার করব না। NestJS Modular Monolith রাখব, তবে প্রতিটি Domain-এর ownership এবং integration boundary এমনভাবে তৈরি করব, যাতে প্রয়োজন হলে ভবিষ্যতে আলাদা Service করা যায়।
+
+Single Vendor হওয়ায় Seller, Seller Commission, Seller Wallet, Seller Payout ইত্যাদি অপ্রয়োজনীয় Module তৈরি হবে না।
+
+2. Complete Feature Specification
+2.1 Storefront
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Feature	Specification
+Homepage	Dynamic Sections
+Header	Configurable Header
+Navigation	Category Mega Menu
+Search	Autocomplete + Filters
+Product	Grid + List
+Product Details	Gallery + Variations
+Cart	Persistent Cart
+Wishlist	Customer Wishlist
+Checkout	Guest + Registered
+Reviews	Rating + Reviews
+Recommendations	Personalized
+Offers	Coupon + Flash Sale
+Tracking	Order Timeline
+Account	Customer Dashboard
+
+2.2 Homepage Builder
+Admin-এর জন্য একটি visual Homepage Builder থাকবে।
+
+Section types
+1. Hero Banner
+2. Promotional Banner
+3. Category Showcase
+4. Just for You
+5. Top Selling Items
+6. New Arrivals
+7. Featured Products
+8. Trending Products
+9. Best Rated Products
+10. Flash Sale
+11. Special Offers
+12. Recently Viewed
+13. Brand Showcase
+14. Custom HTML/Content
+15. Newsletter
+প্রতিটি Section-এর নিজস্ব configuration থাকবে।
+Configuration	Supported values
+Display mode	Grid / List
+Desktop columns	5 / 6 / 7 / 8
+Tablet columns	2 / 3 / 4
+Mobile columns	1 / 2
+Product limit	Configurable
+Sorting	Latest / Popular / Price / Rating
+Background	Color / Theme token
+Visibility	On / Off
+Position	Drag & Drop
+View All	On / Off
+Schedule	Start / End
+Language	BN / EN
+
+Category-specific control
+
+প্রতিটি Category-এর জন্য আলাদা Homepage Section তৈরি করা যাবে।
+
+উদাহরণ:
+- Electronics — 8 columns
+- Fashion — 6 columns
+- Grocery — 5 columns
+- Accessories — 7 columns
+এগুলোর Product Count, Display Mode, View All এবং Sorting আলাদাভাবে নিয়ন্ত্রণ করা যাবে।
+
+একটি গুরুত্বপূর্ণ UX নিয়ম: ৭/৮ কলাম Wide Desktop-এর জন্য থাকবে। ছোট স্ক্রিনে স্বয়ংক্রিয় Responsive Breakpoint অনুযায়ী কলাম কমবে।
+2.3 Dynamic Theme Engine
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10
+
+
+
+
+
+
+
+
+
+
+
+Theme configuration:
+- Primary / Secondary / Accent colors
+- Background / Surface / Text colors
+- Light / Dark / System mode
+- Full-width / Container layout
+- Container maximum width
+- Typography and font
+- Header / Footer style
+- Product card style
+- Button style
+- Border radius
+- Shadows and spacing
+- Grid / List default
+- Desktop / Tablet / Mobile layout
+Theme publishing workflow
+
+Draft → Preview → Validation → Publish → Rollback
+
+Theme configuration versioned থাকবে। ভুল Theme Publish হলে আগের Version Restore করা যাবে।
+
+একাধিক Theme Profile সংরক্ষণ করা যাবে, তবে এক সময়ে একটি Active Theme থাকবে।
+2.4 Authentication & User Management
+- Customer registration
+- Email / Mobile login
+- OTP verification
+- Password reset
+- Secure session management
+- Access / Refresh token rotation
+- Google OAuth (optional)
+- Admin login
+- Role-based permissions
+- Multiple customer addresses
+- Customer account status
+- Login history
+- Device/session management
+- Account deletion request
+- Admin activity logs
+2.5 Catalog & Inventory
+- Product / Category / Subcategory
+- Brand / Attributes
+- SKU / Barcode
+- Product Variations
+- Product Image / Video
+- Product Price / Sale Price
+- Stock Management
+- Stock Reservation
+- Stock Ledger
+- Low Stock Alerts
+- Bulk Import / Export
+- Product SEO
+- Product Scheduling
+- Product Reviews
+- Related Products
+2.6 Checkout & Order
+- Guest checkout
+- Registered customer checkout
+- Cart synchronization
+- Shipping address
+- Delivery method
+- Shipping charge
+- Coupon / Discount
+- VAT configuration
+- Payment selection
+- Order confirmation
+- Invoice PDF
+- Order tracking
+- Cancel / Return / Refund
+- Partial fulfillment
+- Order status history
+2.7 Payment Management
+Aggregator + Direct Provider Adapter
+Payment Method	Integration strategy
+SSLCommerz	Direct aggregator integration
+bKash	Direct API + supported aggregator
+Nagad	Direct API + supported aggregator
+Rocket	Direct API + supported aggregator
+Bangla QR	Approved QR/acquirer provider
+Visa / Mastercard	Supported gateway
+COD	Internal payment method
+Bank Transfer	Manual verification
+
+Payment architecture এমন হবে:
+
+Checkout → Payment Orchestrator → Gateway Adapter → Provider → Verified Webhook → Payment Record → Order Update
+
+একই Payment দুইবার Process হওয়া ঠেকাতে Idempotency Key, Transaction Reference এবং Webhook Event Deduplication ব্যবহার করা হবে।
+
+Bangla QR-এর ক্ষেত্রে Static QR ও Dynamic QR আলাদা capability হিসেবে বিবেচনা করা হবে। Dynamic payment verification কেবল Provider-এর অনুমোদিত API/Callback দিয়ে করা হবে।
+3. Database Architecture — PostgreSQL
+Database Design হবে relational, normalized এবং transaction-safe।
+
+আমরা Database-কে Business Domain অনুযায়ী ভাগ করব। একই PostgreSQL Database ব্যবহার করলেও প্রতিটি Module-এর Table Ownership পরিষ্কার থাকবে।
+3.1 Database Module Overview
+Database Domains
+
+Identity & Access
+
+users, roles, permissions, sessions
+
+
+
+Catalog
+
+products, categories, brands, attributes
+
+
+
+Inventory
+
+warehouses, stock, stock movements, reservations
+
+
+
+Shopping
+
+carts, cart items, wishlists
+
+
+
+Commerce
+
+orders, order items, invoices, returns
+
+
+
+Payments
+
+payments, transactions, refunds, webhooks
+
+
+
+Storefront
+
+themes, templates, homepage sections
+
+
+
+Marketing
+
+coupons, campaigns, promotions
+
+
+
+Delivery
+
+shipping zones, methods, shipments
+
+
+
+Content & Localization
+
+pages, translations, menus, media
+
+
+
+Platform
+
+settings, audit logs, notifications
+
+
+
+3.2 Detailed Database Tables
+A. Identity & Authentication
+Table	Purpose
+users	Customer / Admin accounts
+user_profiles	Personal information
+roles	Admin / Manager / Customer
+permissions	Granular permissions
+role_permissions	Role-permission mapping
+user_roles	User-role mapping
+user_sessions	Active sessions
+refresh_tokens	Token rotation
+otp_verifications	OTP records
+oauth_accounts	Social login
+login_attempts	Login security
+
+B. Product & Catalog
+Table	Purpose
+categories	Hierarchical categories
+category_translations	BN / EN category data
+brands	Product brands
+brand_translations	Localized brands
+products	Product master
+product_translations	BN / EN product content
+product_images	Product gallery
+product_videos	Product videos
+product_variants	SKU / variations
+attributes	Size / Color / Material
+attribute_values	Attribute values
+product_variant_attributes	Variant attributes
+product_categories	Product-category mapping
+product_tags	Tags
+product_related	Related products
+product_reviews	Reviews
+product_review_images	Review images
+
+Important: Product and Category translation আলাদা Table-এ থাকবে। ফলে বাংলা ও English content independent ভাবে Manage করা যাবে।
+C. Inventory
+Table	Purpose
+warehouses	Stock locations
+inventory_items	Product/variant stock
+inventory_movements	Stock ledger
+stock_reservations	Checkout stock reservation
+stock_adjustments	Manual adjustment
+stock_adjustment_items	Adjustment details
+stock_alerts	Low-stock alerts
+
+Inventory-এর ক্ষেত্রে শুধু quantity update করব না। প্রতিটি Stock Change-এর জন্য Ledger Entry তৈরি হবে।
+
+উদাহরণ:
+Opening Stock      +100
+Purchase            +50
+Order Reservation   -10
+Order Cancellation  +10
+Damage               -2
+Current Stock      148
+
+
+Stock reservation-এর সময় PostgreSQL transaction এবং row-level locking ব্যবহার করা হবে, যাতে একসঙ্গে দুইজন শেষ পণ্যটি কিনতে না পারেন।
+D. Shopping & Cart
+Table	Purpose
+carts	Customer / Guest cart
+cart_items	Cart products
+wishlists	Customer wishlist
+wishlist_items	Wishlist products
+recently_viewed	Viewed products
+product_comparisons	Compare products
+
+E. Order Management
+Table	Purpose
+orders	Order master
+order_items	Order line items
+order_addresses	Address snapshots
+order_status_history	Status timeline
+order_notes	Admin notes
+invoices	Invoice records
+invoice_items	Invoice details
+order_cancellations	Cancellation records
+returns	Return requests
+return_items	Returned products
+refunds	Refund requests
+refund_items	Refund details
+
+Order তৈরি হওয়ার সময় Product Name, SKU, Price, Tax, Discount এবং Shipping Information-এর Snapshot সংরক্ষণ করতে হবে।
+
+কারণ পরবর্তীতে Product-এর নাম বা দাম পরিবর্তন হলেও পুরোনো Invoice পরিবর্তিত হওয়া যাবে না।
+F. Payment
+Table	Purpose
+payment_providers	Gateway configuration
+payment_methods	Customer payment options
+payment_attempts	Checkout attempts
+payments	Payment master
+payment_transactions	Provider transactions
+payment_webhook_events	Incoming webhook records
+payment_refunds	Refund transactions
+payment_reconciliations	Settlement matching
+qr_payment_sessions	QR payment sessions
+
+Provider credentials কখনো Plain Text-এ সংরক্ষণ করা হবে না। Encryption at rest, access restrictions এবং secret management ব্যবহার করতে হবে।
+G. Theme & Homepage Builder
+Core Customization Database
+Table	Purpose
+themes	Theme definitions
+theme_versions	Theme revisions
+theme_settings	Theme configuration
+theme_assets	Theme media
+templates	Template definitions
+template_versions	Template versions
+homepage_layouts	Homepage layouts
+homepage_sections	Individual sections
+homepage_section_items	Manual content selections
+homepage_publications	Published layouts
+navigation_menus	Navigation menus
+navigation_menu_items	Menu entries
+
+Example Homepage Section Configuration:
+{
+  "type": "category_products",
+  "title": {
+    "bn": "ইলেকট্রনিক্স",
+    "en": "Electronics"
+  },
+  "source": {
+    "type": "category",
+    "categoryId": "category-id"
+  },
+  "display": {
+    "mode": "grid",
+    "desktopColumns": 6,
+    "tabletColumns": 3,
+    "mobileColumns": 2,
+    "productLimit": 12
+  },
+  "viewAll": {
+    "enabled": true
+  },
+  "visibility": {
+    "enabled": true
+  }
+}
+
+
+এটি Database-এর JSONB configuration field-এ রাখা যাবে। তবে গুরুত্বপূর্ণ relationship, ordering এবং publication state relational column-এ থাকবে।
+H. Marketing & Promotion
+Table	Purpose
+coupons	Coupon master
+coupon_rules	Coupon conditions
+coupon_usages	Usage history
+promotions	Marketing campaigns
+promotion_products	Campaign products
+flash_sales	Flash sale
+flash_sale_items	Sale products
+loyalty_accounts	Reward balance
+loyalty_transactions	Reward ledger
+
+I. Shipping & Delivery
+Table	Purpose
+shipping_zones	Delivery zones
+shipping_methods	Delivery methods
+shipping_rates	Delivery charges
+shipments	Shipment master
+shipment_items	Shipment products
+courier_providers	Courier integrations
+shipment_tracking_events	Tracking history
+
+J. CMS & Localization
+Table	Purpose
+pages	Static pages
+page_translations	BN / EN content
+blog_posts	Blog
+blog_translations	Blog localization
+media_assets	Images / Files
+translations	UI translation overrides
+email_templates	Email content
+email_template_translations	Localized emails
+
+K. Settings & System
+Table	Purpose
+store_settings	Business settings
+tax_classes	Tax rules
+tax_rates	Tax rates
+notifications	Notification records
+notification_preferences	Customer preferences
+audit_logs	Admin activity
+system_jobs	Job tracking
+feature_flags	Feature controls
+
+3.3 Database Engineering Rules
+Production-এর জন্য নিচের নিয়মগুলো বাধ্যতামূলক:
+1. Primary Key: UUID.
+2. Foreign Keys: Proper relational constraints.
+3. Money: Integer minor units (Poisha) or fixed-precision decimal; never floating-point.
+4. Timestamps: timestamptz, stored consistently in UTC.
+5. Database timezone handling: Asia/Dhaka presentation.
+6. Unique Constraints: SKU, invoice number, payment reference.
+7. Indexes: Foreign keys, search, filtering and reporting.
+8. Soft Delete: Appropriate business entities only.
+9. Immutable Records: Payment transactions, stock ledger and audit history.
+10. Migration: Version-controlled Prisma migrations.
+11. Transactions: Order, stock and payment state transitions.
+12. JSONB: Flexible configuration, not a substitute for relational design.
+Order Number ও Invoice Number: Database sequence/atomic allocation দিয়ে unique করতে হবে। Concurrent checkout-এ duplicate invoice তৈরি হওয়া চলবে না।
+
+4. NestJS Backend Module Specification
+প্রস্তাবিত Backend folder structure:
+apps/api/src/
+│
+├── main.ts
+├── app.module.ts
+│
+├── common/
+│   ├── decorators/
+│   ├── guards/
+│   ├── interceptors/
+│   ├── filters/
+│   ├── pipes/
+│   ├── middleware/
+│   └── utils/
+│
+├── config/
+│
+├── database/
+│   ├── prisma/
+│   ├── migrations/
+│   └── seeds/
+│
+├── modules/
+│   ├── auth/
+│   ├── users/
+│   ├── roles/
+│   ├── permissions/
+│   ├── catalog/
+│   ├── products/
+│   ├── categories/
+│   ├── brands/
+│   ├── inventory/
+│   ├── carts/
+│   ├── wishlists/
+│   ├── checkout/
+│   ├── orders/
+│   ├── payments/
+│   ├── shipping/
+│   ├── coupons/
+│   ├── promotions/
+│   ├── reviews/
+│   ├── recommendations/
+│   ├── homepage/
+│   ├── themes/
+│   ├── templates/
+│   ├── cms/
+│   ├── media/
+│   ├── notifications/
+│   ├── analytics/
+│   ├── settings/
+│   └── audit/
+│
+└── integrations/
+    ├── payments/
+    │   ├── contracts/
+    │   ├── adapters/
+    │   │   ├── sslcommerz/
+    │   │   ├── bkash/
+    │   │   ├── nagad/
+    │   │   ├── rocket/
+    │   │   └── bangla-qr/
+    │   └── payment-orchestrator/
+    │
+    ├── courier/
+    ├── email/
+    └── sms/
+
+
+4.1 Payment Adapter Contract
+সব Payment Provider-এর জন্য একই interface থাকবে।
+export interface PaymentGateway {
+  initializePayment(
+    request: PaymentRequest,
+  ): Promise<PaymentInitialization>;
+
+  verifyPayment(
+    reference: string,
+  ): Promise<PaymentVerification>;
+
+  refundPayment(
+    request: RefundRequest,
+  ): Promise<RefundResult>;
+
+  verifyWebhook(
+    request: WebhookRequest,
+  ): Promise<WebhookVerification>;
+}
+
+
+প্রতিটি Provider নিজের API implementation রাখবে। Provider-specific logic Order Module-এ ছড়িয়ে দেওয়া হবে না।
+
+Payment সফল হয়েছে বলে শুধু Browser Redirect দেখে Order Paid করা যাবে না। Provider-এর server-side verification বা authenticated webhook দিয়ে নিশ্চিত করতে হবে।
+4.2 Order State Machine
+PENDING
+   |
+   v
+CONFIRMED
+   |
+   v
+PROCESSING
+   |
+   v
+PACKED
+   |
+   v
+SHIPPED
+   |
+   v
+DELIVERED
+
+
+Alternative states:
+- CANCELLED
+- PAYMENT_FAILED
+- RETURN_REQUESTED
+- RETURNED
+- REFUND_PENDING
+- PARTIALLY_REFUNDED
+- REFUNDED
+Payment Status এবং Order Status আলাদা রাখতে হবে। একটি Order-এর একাধিক Payment Attempt থাকতে পারে।
+4.3 API Design
+Base URL:
+/api/v1
+
+
+Public Storefront:
+GET    /products
+GET    /products/:slug
+GET    /categories
+GET    /categories/:slug
+GET    /brands
+GET    /homepage
+GET    /themes/active
+GET    /search
+
+
+Authentication:
+POST   /auth/register
+POST   /auth/login
+POST   /auth/logout
+POST   /auth/refresh
+POST   /auth/verify-otp
+POST   /auth/forgot-password
+POST   /auth/reset-password
+
+
+Shopping:
+GET    /cart
+POST   /cart/items
+PATCH  /cart/items/:id
+DELETE /cart/items/:id
+
+GET    /wishlist
+POST   /wishlist/items
+DELETE /wishlist/items/:id
+
+
+Checkout & Orders:
+POST   /checkout/validate
+POST   /checkout
+GET    /orders
+GET    /orders/:id
+GET    /orders/:id/tracking
+POST   /orders/:id/cancel
+POST   /orders/:id/return
+
+
+Payments:
+POST   /payments/initialize
+GET    /payments/:id/status
+POST   /payments/:provider/webhook
+POST   /payments/:id/refund
+
+
+Admin:
+/api/v1/admin/products
+/api/v1/admin/categories
+/api/v1/admin/inventory
+/api/v1/admin/orders
+/api/v1/admin/customers
+/api/v1/admin/payments
+/api/v1/admin/themes
+/api/v1/admin/homepage
+/api/v1/admin/settings
+/api/v1/admin/analytics
+
+
+সব API-তে pagination, validation, consistent error format, authorization এবং request logging থাকবে।
+5. Next.js Frontend Architecture
+Frontend-এ তিনটি প্রধান Application Area থাকবে:
+1. Public Storefront
+2. Admin Dashboard
+3. Customer Dashboard
+একই Next.js Application-এর মধ্যে route group ব্যবহার করে আলাদা layout এবং access control রাখা যাবে।
+5.1 Frontend Folder Structure
+apps/web/src/
+│
+├── app/
+│   ├── [locale]/
+│   │   ├── (storefront)/
+│   │   │   ├── page.tsx
+│   │   │   ├── products/
+│   │   │   ├── categories/
+│   │   │   ├── brands/
+│   │   │   ├── cart/
+│   │   │   ├── checkout/
+│   │   │   └── search/
+│   │   │
+│   │   ├── (auth)/
+│   │   │   ├── login/
+│   │   │   ├── register/
+│   │   │   └── forgot-password/
+│   │   │
+│   │   ├── (account)/
+│   │   │   └── account/
+│   │   │       ├── profile/
+│   │   │       ├── orders/
+│   │   │       ├── addresses/
+│   │   │       ├── wishlist/
+│   │   │       └── settings/
+│   │   │
+│   │   └── admin/
+│   │       ├── dashboard/
+│   │       ├── products/
+│   │       ├── categories/
+│   │       ├── inventory/
+│   │       ├── orders/
+│   │       ├── payments/
+│   │       ├── customers/
+│   │       ├── homepage/
+│   │       ├── themes/
+│   │       ├── templates/
+│   │       ├── marketing/
+│   │       ├── analytics/
+│   │       └── settings/
+│   │
+├── components/
+│   ├── ui/
+│   ├── storefront/
+│   ├── admin/
+│   ├── products/
+│   ├── checkout/
+│   └── homepage-builder/
+│
+├── features/
+│   ├── auth/
+│   ├── products/
+│   ├── cart/
+│   ├── orders/
+│   ├── payments/
+│   ├── themes/
+│   └── homepage/
+│
+├── lib/
+│   ├── api/
+│   ├── auth/
+│   ├── i18n/
+│   ├── theme/
+│   └── utils/
+│
+├── hooks/
+├── stores/
+├── types/
+└── styles/
+
+
+5.2 Frontend Technology Decisions
+Technology	Usage
+Next.js App Router	Routing and rendering
+React Server Components	Server-side rendering
+Client Components	Interactive UI
+Tailwind CSS	Styling
+shadcn/ui	UI components
+Radix UI	Accessible primitives
+Lucide React	Icons
+TanStack Query	API server state
+Zustand	Cart / UI state
+React Hook Form	Forms
+Zod	Validation
+next-intl	BN / EN localization
+Motion	Animations
+Recharts	Dashboard charts
+
+Important Rendering Strategy
+সব Page Client Component করব না।
+- Homepage: Server-rendered with cache/revalidation.
+- Product Details: SEO-friendly server rendering.
+- Category Pages: Server rendering with filters.
+- Cart: Interactive client experience.
+- Checkout: Dynamic, personalized experience.
+- Admin: Authenticated interactive dashboard.
+- Theme Builder: Client-side editor with server persistence.
+এতে SEO, Performance এবং User Experience ভালো থাকবে।
+
+6. Dynamic Product Recommendation Engine
+Just for You এবং Top Selling-এর জন্য আলাদা Logic থাকবে।
+Section	Product selection
+Just for You	Customer behavior
+Top Selling	Completed sales quantity
+New Arrivals	Published date
+Best Rated	Verified ratings
+Trending	Recent engagement + sales
+Featured	Admin selection
+Recently Viewed	Customer browsing history
+Related	Category / Attributes
+
+Just for You implementation:
+
+প্রাথমিকভাবে Rule-based Recommendation Engine তৈরি হবে:
+- Recently viewed categories
+- Purchase history
+- Wishlist categories
+- Product popularity
+- Similar product attributes
+পরবর্তীতে প্রয়োজন হলে ML-based Recommendation যুক্ত করা যাবে।
+
+Guest user-এর জন্য session-based recommendations থাকবে।
+7. Security, Reliability & Performance Specification
+Production Mandatory Requirements
+7.1 Security
+- OWASP Top 10 protection
+- Argon2id password hashing
+- Secure HttpOnly cookies
+- Refresh token rotation and revocation
+- RBAC authorization
+- API rate limiting
+- Input validation
+- CSRF protection where applicable
+- XSS prevention
+- SQL injection prevention
+- Secure CORS configuration
+- Webhook signature verification
+- Secrets management
+- Admin MFA
+- Audit logging
+- Database least-privilege access
+7.2 Payment & Financial Integrity
+বিশেষভাবে নিচের বিষয়গুলো নিশ্চিত করতে হবে:
+1. একই Order-এর duplicate payment গ্রহণ করা যাবে না।
+2. Payment callback একাধিকবার এলে duplicate processing হবে না।
+3. Payment verification server-side হতে হবে।
+4. Refund transaction history সংরক্ষণ করতে হবে।
+5. Payment amount অবশ্যই server-calculated হতে হবে।
+6. Client থেকে পাঠানো Product Price বিশ্বাস করা যাবে না।
+7. Stock reservation ও release atomic হতে হবে।
+8. Payment ও Order state transition audit করা হবে।
+Order processing-এ PostgreSQL transaction এবং প্রয়োজনে transactional outbox pattern ব্যবহার করা হবে। External Payment API call চলাকালে দীর্ঘ সময় Database transaction খোলা রাখা হবে না।
+7.3 Performance
+- Next.js image optimization
+- WebP / AVIF images
+- Redis caching
+- Database indexes
+- Pagination
+- Lazy loading
+- CDN
+- API response optimization
+- Background job processing
+- Search optimization
+- Homepage caching
+- Cache invalidation on publish
+- Database connection pooling
+প্রাথমিক Performance Targets:
+Metric	Target
+LCP	≤ 2.5s
+INP	≤ 200ms
+CLS	≤ 0.1
+API p95 (normal read)	≤ 300ms
+API p95 (write)	≤ 500ms
+Availability target	99.9%
+
+এগুলো Production acceptance targets, পরীক্ষার মাধ্যমে যাচাই করতে হবে; নিশ্চিত ফলাফল হিসেবে ধরে নেওয়া যাবে না।
+
+8. Recommended Repository Structure
+ecommerce-platform/
+│
+├── apps/
+│   ├── web/
+│   └── api/
+│
+├── packages/
+│   ├── shared-types/
+│   ├── shared-schemas/
+│   ├── shared-config/
+│   ├── ui/
+│   └── api-client/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── nginx/
+│   ├── monitoring/
+│   └── scripts/
+│
+├── docs/
+│   ├── 01-requirements/
+│   ├── 02-architecture/
+│   ├── 03-database/
+│   ├── 04-api/
+│   ├── 05-frontend/
+│   ├── 06-payments/
+│   ├── 07-security/
+│   ├── 08-testing/
+│   └── 09-deployment/
+│
+├── docker-compose.yml
+├── package.json
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+└── README.md
+
+
+Recommended tooling:
+- Package manager: pnpm
+- Monorepo: pnpm Workspaces + Turborepo
+- Runtime: Node.js Active LTS
+- TypeScript: Strict mode
+- Linting: ESLint
+- Formatting: Prettier
+- Git hooks: Husky + lint-staged
+Versioning policy: Development শুরু করার দিন প্রতিটি dependency-এর সর্বশেষ Stable ও compatible version যাচাই করে exact version lock করতে হবে। RC, Beta এবং Experimental package Production dependency করা হবে না।
+9. Final Development Roadmap
+এবার কাজগুলো dependency অনুযায়ী সাজানো হলো।
+Implementation Roadmap
+1. Phase 01 — Foundation
+   First priority
+   - Monorepo setup
+   - Next.js + NestJS
+   - PostgreSQL + Prisma
+   - Redis + Docker
+   - Environment configuration
+   - CI/CD foundation
+2. Phase 02 — Database & Identity
+   - Database schema
+   - Authentication
+   - User / Role / Permission
+   - Session management
+   - Audit logs
+3. Phase 03 — Catalog & Inventory
+   - Product / Category
+   - Brand / Variations
+   - Media management
+   - Stock ledger
+   - Inventory reservation
+4. Phase 04 — Storefront
+   - Header / Footer
+   - Homepage
+   - Product listing
+   - Product details
+   - Search / Filters
+   - Responsive product cards
+5. Phase 05 — Theme Engine
+   - Theme configuration
+   - Light / Dark
+   - Grid / List
+   - Container / Full width
+   - Homepage Builder
+   - Preview / Publish / Rollback
+6. Phase 06 — Shopping & Checkout
+   - Cart / Wishlist
+   - Checkout
+   - Shipping
+   - Coupons
+   - Order processing
+   - Invoice
+7. Phase 07 — Payments
+   - Payment Orchestrator
+   - SSLCommerz
+   - bKash
+   - Nagad
+   - Rocket
+   - Bangla QR
+   - Webhooks / Refunds
+8. Phase 08 — Dashboards
+   - Admin Dashboard
+   - Customer Dashboard
+   - Analytics
+   - Reports
+   - Marketing
+9. Phase 09 — Localization & SEO
+   - বাংলা / English
+   - Currency / Timezone
+   - SEO
+   - Sitemap
+   - Structured data
+10. Phase 10 — Production Hardening
+    - Automated tests
+    - Security audit
+    - Load testing
+    - Payment reconciliation
+    - Backup / Restore testing
+    - Monitoring
+    - Deployment
+
+10. Testing & Release Acceptance Criteria
+কোনো Phase সম্পূর্ণ ঘোষণা করা যাবে না শুধু UI তৈরি হলেই।
+Area	Acceptance criteria
+Authentication	Login, logout, session security tested
+RBAC	Unauthorized access blocked
+Products	CRUD, variations, translations tested
+Inventory	Concurrent stock conflicts handled
+Cart	Guest-to-user merge tested
+Checkout	Server-side pricing validated
+Orders	State transitions enforced
+Payments	Sandbox + webhook verification passed
+Refunds	Partial/full refund tested
+Theme	Preview, publish, rollback passed
+Homepage	Dynamic sections rendered correctly
+Localization	BN / EN complete
+Responsive	Mobile / tablet / desktop tested
+SEO	Metadata, sitemap, canonical tested
+Performance	Defined targets load-tested
+Backup	Restore procedure verified
+
+বিশেষ করে Payment Production চালু করার আগে প্রতিটি Provider-এর Sandbox, Live Credentials, Merchant Approval এবং Refund/Settlement capabilities যাচাই করতে হবে।
+
+11. Final Architecture Decisions — Frozen Specification
+Project Architecture Status
+Defined
+
+
+Decision	Status
+Single Vendor	Final
+Next.js Frontend	Final
+NestJS Backend	Final
+PostgreSQL	Final
+Prisma ORM	Final
+Dynamic Theme	Final
+Homepage Builder	Final
+Bangla + English	Final
+Aggregator + Direct API	Final
+Modular Monolith	Final
+Responsive Dashboard	Final
+
+
+12. এখন Development শুরু করার জন্য আমার প্রস্তাব
+একবারে সব Feature তৈরি না করে প্রথমে একটি সঠিক Foundation তৈরি করব।
+
+প্রথম Development Deliverable হবে:
+
+E-commerce Foundation v1
+1. Complete Monorepo bootstrap.
+2. Next.js frontend setup.
+3. NestJS backend setup.
+4. PostgreSQL + Prisma setup.
+5. Redis setup.
+6. Docker development environment.
+7. Authentication foundation.
+8. Initial database schema.
+9. Swagger API documentation.
+10. Automated build and test pipeline.
+11. Architecture documentation.
+12. Environment configuration and security baseline.
+তারপর প্রতিটি Phase-এর জন্য implementation এবং verification সম্পন্ন হবে।
+
+আমার একটি গুরুত্বপূর্ণ প্রস্তাব: এই Architecture-কে একটি স্থায়ী PROJECT_MASTER_SPEC.md এবং বিস্তারিত DATABASE_SCHEMA.md-এ রূপান্তর করে রাখা উচিত। এতে পরবর্তী Development-এ কোনো Module, Table, API বা Business Rule যেন আগের সিদ্ধান্তের সঙ্গে সাংঘর্ষিক না হয়, তা যাচাই করা সহজ হবে।
+
+পরবর্তী ধাপে আমি এই Specification অনুযায়ী সম্পূর্ণ Monorepo Foundation, Prisma Database Schema এবং NestJS Module Bootstrap তৈরি করতে পারি।

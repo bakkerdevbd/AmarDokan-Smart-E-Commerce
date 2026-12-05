@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Polyfill/fix for browser extensions or iframe sandboxes that attempt to assign window.fetch
+      (function() {
+        try {
+          var originalFetch = window.fetch;
+          var fetchHolder = originalFetch;
+          Object.defineProperty(window, 'fetch', {
+            configurable: true,
+            enumerable: true,
+            get: function() { return fetchHolder; },
+            set: function(fn) { fetchHolder = fn; }
+          });
+        } catch (e) {
+          // ignore if already sealed
+        }
+      })();
+    </script>
+    <title>AmarDokan - Smart E-Commerce Platform</title>
+    <meta name="description" content="Enterprise-grade Bangladeshi E-Commerce platform with dynamic theme & homepage builder, 5/6/7/8-grid customization, bKash, Nagad, Rocket, Bangla QR, SSLCommerz, and responsive admin dashboard." />
+    <meta property="og:title" content="AmarDokan - Smart E-Commerce Platform" />
+    <meta property="og:description" content="Enterprise-grade Bangladeshi E-Commerce platform with dynamic theme & homepage builder, 5/6/7/8-grid customization, bKash, Nagad, Rocket, Bangla QR, SSLCommerz, and responsive admin dashboard." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-500 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
